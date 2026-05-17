@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MupenziFilms – Your premium African & Hollywood streaming platform. Watch and download movies, series, Nollywood, Bollywood, and more in HD & 4K." />
+  <title>MupenziFilms – Watch & Download Premium Movies</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/x-icon" href="https://api.dicebear.com/7.x/adventurer/svg?seed=mupenzi">
+</head>
+<body>
+
+<!-- Particles Background -->
+<canvas id="particles-canvas"></canvas>
+
+<!-- Notification -->
+<div id="notification" class="notification hidden">
+  <i class="fa-solid fa-bell"></i>
+  <span id="notif-text">Welcome to MupenziFilms!</span>
+  <button onclick="closeNotif()"><i class="fa-solid fa-xmark"></i></button>
+</div>
+  
+<!-- Scroll to Top -->
+<button id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <i class="fa-solid fa-chevron-up"></i>
+</button>
+
+<!-- ========== NAVBAR ========== -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <div class="nav-left">
+      <button class="hamburger" id="hamburger" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </button>
+      <a href="#" class="logo">
+        <span class="logo-m">M</span>upenzi<span class="logo-f">Films</span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home"         class="nav-link active">Home</a></li>
+        <li><a href="#trending"     class="nav-link">Trending</a></li>
+        <li><a href="#series"       class="nav-link">Series</a></li>
+        <li class="dropdown">
+          <a href="#categories" class="nav-link">Categories <i class="fa-solid fa-chevron-down"></i></a>
+          <div class="dropdown-menu" id="catDropdown"></div>
+        </li>
+        <li><a href="#new-releases" class="nav-link">New</a></li>
+      </ul>
+    </div>
+    <div class="nav-right">
+      <div class="search-wrap">
+        <input type="text" id="navSearch" placeholder="Search movies…" oninput="liveSearch(this.value)" />
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <div id="search-results" class="search-dropdown"></div>
+      </div>
+      <button class="notif-btn" onclick="showNotif('New releases added this week! 🎬')">
+        <i class="fa-solid fa-bell"></i>
+        <span class="badge">3</span>
+      </button>
+      <div class="profile-wrap" onclick="toggleProfile()">
+        <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=mupenzi" class="avatar" alt="User"/>
+        <div class="profile-dropdown" id="profileDrop">
+          <div class="prof-header">
+            <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=mupenzi" alt="User"/>
+            <div>
+              <strong>Guest User</strong>
+              <small>Free Plan</small>
+            </div>
+          </div>
+          <a href="#" onclick="openAuth('login')"><i class="fa-solid fa-right-to-bracket"></i> Sign In</a>
+          <a href="#" onclick="openAuth('register')"><i class="fa-solid fa-user-plus"></i> Register</a>
+          <a href="#" onclick="showSection('favorites')"><i class="fa-solid fa-heart"></i> My Favorites</a>
+          <a href="#" onclick="showSection('continue')"><i class="fa-solid fa-play"></i> Continue Watching</a>
+          <hr/>
+          <a href="#" class="danger"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ========== SIDEBAR ========== -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <span class="logo"><span class="logo-m">M</span>upenzi<span class="logo-f">Films</span></span>
+    <button onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="sidebar-search">
+    <input type="text" placeholder="Search…" oninput="liveSearch(this.value)" />
+    <i class="fa-solid fa-magnifying-glass"></i>
+  </div>
+  <ul class="sidebar-links" id="sidebarLinks"></ul>
+  <div class="sidebar-footer">
+    <button class="btn-primary" onclick="openAuth('login')">Sign In</button>
+    <button class="btn-outline" onclick="openAuth('register')">Register</button>
+  </div>
+</aside>
+
+<!-- ========== HERO SECTION ========== -->
+<section id="home" class="hero">
+  <div class="hero-slider" id="heroSlider"></div>
+  <div class="hero-dots"   id="heroDots"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content" id="heroContent">
+    <div class="hero-badges">
+      <span class="badge-fire"><i class="fa-solid fa-fire"></i> Trending Now</span>
+      <span class="badge-quality">4K Ultra HD</span>
+    </div>
+    <h1 id="heroTitle" class="hero-title"></h1>
+    <div class="hero-meta" id="heroMeta"></div>
+    <p class="hero-desc" id="heroDesc"></p>
+    <div class="hero-actions">
+      <button class="btn-watch"   id="heroWatch"><i class="fa-solid fa-play"></i> Watch Now</button>
+      <button class="btn-trailer" id="heroTrailer"><i class="fa-solid fa-film"></i> Trailer</button>
+      <button class="btn-dl"      id="heroDl"><i class="fa-solid fa-download"></i> Download</button>
+    </div>
+  </div>
+  <div class="hero-typing">
+    <span id="typingText"></span><span class="cursor">|</span>
+  </div>
+</section>
+
+<!-- ========== SEARCH RESULTS ========== -->
+<section id="search-section" class="section hidden">
+  <div class="container">
+    <h2 class="section-title">Search Results</h2>
+    <div class="movies-grid" id="searchGrid"></div>
+  </div>
+</section>
+
+<!-- ========== CATEGORY FILTER BAR ========== -->
+<div class="category-bar" id="categoryBar">
+  <div class="container">
+    <div class="cat-pills" id="catPills"></div>
+  </div>
+</div>
+
+<!-- ========== TRENDING ========== -->
+<section id="trending" class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title"><i class="fa-solid fa-fire"></i> Trending Now</h2>
+      <button class="see-all" onclick="filterCategory('Trending')">See All <i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+    <div class="movies-grid" id="trendingGrid"></div>
+  </div>
+</section>
+
+<!-- ========== NEW RELEASES ========== -->
+<section id="new-releases" class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title"><i class="fa-solid fa-star"></i> New Releases</h2>
+      <button class="see-all" onclick="filterCategory('New Releases')">See All <i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+    <div class="movies-grid" id="newGrid"></div>
+  </div>
+</section>
+
+<!-- ========== PROMO BANNER ========== -->
+<div class="promo-banner">
+  <div class="promo-inner">
+    <div class="promo-text">
+      <span class="promo-tag">Premium</span>
+      <h3>Upgrade to MupenziFilms Premium</h3>
+      <p>Download unlimited movies in 4K, no ads, early access to new releases.</p>
+    </div>
+    <button class="btn-premium" onclick="openAuth('register')">Get Premium <i class="fa-solid fa-crown"></i></button>
+  </div>
+</div>
+
+<!-- ========== POPULAR ========== -->
+<section id="popular" class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title"><i class="fa-solid fa-chart-line"></i> Most Popular</h2>
+    </div>
+    <div class="movies-grid" id="popularGrid"></div>
+    <div class="load-more-wrap">
+      <button class="btn-load-more" id="loadMoreBtn" onclick="loadMore()">
+        <i class="fa-solid fa-plus"></i> Load More Movies
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SERIES ========== -->
+<section id="series" class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title"><i class="fa-solid fa-tv"></i> Series &amp; TV Shows</h2>
+    </div>
+    <div class="movies-grid" id="seriesGrid"></div>
+  </div>
+</section>
+
+<!-- ========== CONTINUE WATCHING ========== -->
+<section id="continue-section" class="section hidden">
+  <div class="container">
+    <h2 class="section-title"><i class="fa-solid fa-rotate-right"></i> Continue Watching</h2>
+    <div class="movies-grid" id="continueGrid"></div>
+  </div>
+</section>
+
+<!-- ========== FAVORITES ========== -->
+<section id="favorites-section" class="section hidden">
+  <div class="container">
+    <h2 class="section-title"><i class="fa-solid fa-heart"></i> My Favorites</h2>
+    <div class="movies-grid" id="favGrid"></div>
+    <p id="favEmpty" class="empty-msg hidden">No favorites yet. Click ♥ on any movie!</p>
+  </div>
+</section>
+
+<!-- ========== CATEGORIES BROWSE ========== -->
+<section id="categories" class="section">
+  <div class="container">
+    <h2 class="section-title"><i class="fa-solid fa-grip"></i> Browse Categories</h2>
+    <div class="category-grid" id="categoryGrid"></div>
+  </div>
+</section>
+
+<!-- ========== CATEGORY RESULTS ========== -->
+<section id="cat-results" class="section hidden">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title" id="catResultTitle">Category</h2>
+      <button class="see-all" onclick="backToHome()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+    </div>
+    <div class="filter-row">
+      <select id="filterYear"    onchange="applyFilters()"><option value="">All Years</option></select>
+      <select id="filterRating"  onchange="applyFilters()">
+        <option value="">All Ratings</option>
+        <option value="9">9+</option><option value="8">8+</option><option value="7">7+</option>
+      </select>
+      <select id="filterQuality" onchange="applyFilters()">
+        <option value="">All Quality</option>
+        <option value="4K">4K</option><option value="HD">HD</option><option value="CAM">CAM</option>
+      </select>
+    </div>
+    <div class="movies-grid" id="catResultGrid"></div>
+  </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <h2 class="logo"><span class="logo-m">M</span>upenzi<span class="logo-f">Films</span></h2>
+      <p>Africa's most premium streaming &amp; download platform. Watch HD movies, series, Nollywood, Bollywood, Hollywood &amp; more.</p>
+      <div class="socials">
+        <a href="#"><i class="fa-brands fa-facebook"></i></a>
+        <a href="#"><i class="fa-brands fa-x-twitter"></i></a>
+        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#"><i class="fa-brands fa-youtube"></i></a>
+        <a href="#"><i class="fa-brands fa-tiktok"></i></a>
+        <a href="#"><i class="fa-brands fa-whatsapp"></i></a>
+      </div>
+    </div>
+    <div class="footer-links">
+      <h4>Navigation</h4>
+      <a href="#home">Home</a>
+      <a href="#trending">Trending</a>
+      <a href="#series">Series</a>
+      <a href="#new-releases">New Releases</a>
+      <a href="#categories">Categories</a>
+    </div>
+    <div class="footer-links">
+      <h4>Categories</h4>
+      <a href="#" onclick="filterCategory('Nollywood')">Nollywood</a>
+      <a href="#" onclick="filterCategory('Hollywood')">Hollywood</a>
+      <a href="#" onclick="filterCategory('Bollywood')">Bollywood</a>
+      <a href="#" onclick="filterCategory('African Movies')">African Movies</a>
+      <a href="#" onclick="filterCategory('Anime')">Anime</a>
+      <a href="#" onclick="filterCategory('Korean Drama')">Korean Drama</a>
+    </div>
+    <div class="footer-links">
+      <h4>Support</h4>
+      <a href="#">About Us</a>
+      <a href="#">Contact</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Use</a>
+      <a href="#">DMCA</a>
+      <a href="#">FAQ</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 MupenziFilms. All rights reserved. Made with <i class="fa-solid fa-heart" style="color:#e50914"></i> in Africa.</p>
+    <p>Disclaimer: MupenziFilms is for entertainment purposes only.</p>
+  </div>
+</footer>
+
+<!-- ========== MOVIE MODAL ========== -->
+<div class="modal-overlay" id="movieModal" onclick="closeModal(event)">
+  <div class="modal-box" id="modalBox">
+    <button class="modal-close" onclick="closeModalDirect()"><i class="fa-solid fa-xmark"></i></button>
+    
+    <!-- Backdrop hero -->
+    <div class="modal-hero" id="modalHero"></div>
+
+    <!-- ===== PREMIUM IFRAME PLAYER ===== -->
+    <div id="modalPlayerWrap" class="modal-player-wrap hidden">
+      <div class="player-topbar">
+        <span class="player-label"><i class="fa-solid fa-circle" style="color:#e50914;font-size:10px"></i> Live Stream</span>
+        <button class="player-close-btn" onclick="stopAllMedia()"><i class="fa-solid fa-xmark"></i> Close Player</button>
+      </div>
+      <iframe id="modalPlayerFrame" src="" frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+        allowfullscreen></iframe>
+    </div>
+
+    <!-- Modal body: poster + info -->
+    <div class="modal-body">
+      <div class="modal-left">
+        <img id="modalPoster" src="" alt="" />
+      </div>
+      <div class="modal-right">
+        <div class="modal-badges" id="modalBadges"></div>
+        <h2 id="modalTitle"></h2>
+        <div class="modal-meta" id="modalMeta"></div>
+        <p id="modalDesc"></p>
+        <div class="modal-actions">
+          <button class="btn-watch"   id="modalWatch"><i class="fa-solid fa-play"></i> Watch Now</button>
+          <button class="btn-dl"      id="modalDl"><i class="fa-solid fa-download"></i> Download</button>
+          <button class="btn-trailer" id="modalTrailer"><i class="fa-brands fa-youtube"></i> Trailer</button>
+          <button class="btn-fav"     id="modalFav" onclick="toggleFavModal()"><i class="fa-regular fa-heart"></i></button>
+        </div>
+
+        <!-- Series panel injected here by JS -->
+
+        <!-- ===== GLOW DOWNLOAD HUB ===== -->
+        <div class="download-hub" id="downloadHub"></div>
+
+        <!-- Rating -->
+        <div class="modal-rating">
+          <span>Rate this:</span>
+          <div class="stars" id="ratingStars"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== DOWNLOAD MODAL ========== -->
+<div class="modal-overlay" id="dlModal" onclick="closeDlModal(event)">
+  <div class="modal-box dl-modal-box">
+    <button class="modal-close" onclick="document.getElementById('dlModal').classList.remove('active')"><i class="fa-solid fa-xmark"></i></button>
+    <div class="dl-modal-content">
+      <div class="dl-icon-wrap"><i class="fa-solid fa-download dl-big-icon"></i></div>
+      <h3 id="dlMovieTitle">Downloading…</h3>
+      <p>Select your preferred quality:</p>
+      <div class="dl-quality-list" id="dlQualityList"></div>
+      <div class="dl-progress hidden" id="dlProgress">
+        <div class="dl-bar"><div class="dl-fill" id="dlFill"></div></div>
+        <p id="dlStatus">Preparing download…</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== AUTH MODAL ========== -->
+<div class="modal-overlay" id="authModal" onclick="closeAuth(event)">
+  <div class="modal-box auth-box">
+    <button class="modal-close" onclick="document.getElementById('authModal').classList.remove('active')"><i class="fa-solid fa-xmark"></i></button>
+    <div class="auth-tabs">
+      <button id="loginTab"    class="auth-tab active" onclick="switchTab('login')">Sign In</button>
+      <button id="registerTab" class="auth-tab"        onclick="switchTab('register')">Register</button>
+    </div>
+    <div id="loginForm" class="auth-form">
+      <h3>Welcome Back!</h3>
+      <form onsubmit="fakeLogin(); return false;">
+        <input type="email"    placeholder="Email address" required />
+        <input type="password" placeholder="Password"      required />
+        <button type="submit" class="btn-primary full-width">Sign In</button>
+      </form>
+      <p class="auth-alt">Don't have an account? <a onclick="switchTab('register')">Register</a></p>
+    </div>
+    <div id="registerForm" class="auth-form hidden">
+      <h3>Create Account</h3>
+      <form onsubmit="fakeLogin(); return false;">
+        <input type="text"     placeholder="Full Name"        required />
+        <input type="email"    placeholder="Email address"    required />
+        <input type="password" placeholder="Password"         required />
+        <input type="password" placeholder="Confirm Password" required />
+        <button type="submit" class="btn-primary full-width">Create Account</button>
+      </form>
+      <p class="auth-alt">Already have an account? <a onclick="switchTab('login')">Sign In</a></p>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
